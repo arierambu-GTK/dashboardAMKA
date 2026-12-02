@@ -27,9 +27,7 @@
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-700 to-teal-600 text-white text-3xl shadow-lg shadow-emerald-700/30 mb-3">
           📚
         </div>
-        <div class="inline-flex items-center gap-1.5 bg-orange-100 text-orange-900 border border-orange-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2">
-          <span>🌿</span> Laman Utama • Multi-Periode (Duplikat)
-        </div>
+        
         <h2 id="authTitle" class="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight">Masuk ke Dashboard</h2>
         <p id="authSubtitle" class="text-xs text-stone-500 mt-1">Silakan masuk menggunakan akun Admin atau Guest Anda</p>
       </div>
@@ -82,7 +80,7 @@
                 Edisi Multi-Periode
               </span>
             </div>
-            <p class="text-[10px] sm:text-xs text-emerald-100 hidden sm:block">Pemetaan Asesmen Membaca Kelas Awal - Berjenjang (Sumber: asesmen_literasi_duplicate)</p>
+            <p class="text-[10px] sm:text-xs text-emerald-100 hidden sm:block">Pemetaan Asesmen Membaca Kelas Awal - Berjenjang</p>
             <p class="text-[10px] sm:text-xs text-emerald-200/90 hidden sm:block">Huruf - Kata - Suku Kata - Paragraf - Cerita Pendek</p>
           </div>
         </div>
@@ -103,19 +101,6 @@
 
     <!-- Main Content Body -->
     <main class="max-w-7xl mx-auto w-full p-3 sm:p-6 space-y-4 sm:space-y-6 flex-1">
-
-      <!-- Banner Keterangan Laman Utama -->
-      <div class="bg-orange-50 border-l-4 border-l-orange-500 border border-orange-200 text-stone-900 rounded-2xl px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shadow-sm">
-        <div class="flex items-center gap-2">
-          <span class="text-base">🌿</span>
-          <span>
-            <b>Laman Utama (index.html):</b> Dilengkapi filter & pemetaan <b>Periode</b> (Periode Awal, Tengah, Akhir) untuk pemantauan capaian berjenjang.
-          </span>
-        </div>
-        <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-lg self-start sm:self-auto">
-          Tabel: asesmen_literasi_duplicate
-        </span>
-      </div>
 
       <!-- Loading State -->
       <div id="loading" class="flex flex-col justify-center items-center py-20">
@@ -340,7 +325,17 @@
 
       </div>
     </main>
-
+    <!-- Footer Copyright -->
+        <footer class="bg-white border-t border-stone-200 mt-8">
+          <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+            <p class="font-medium text-stone-600 text-center sm:text-left">
+              © 2026 <span class="font-bold text-emerald-800">Bidang Ketenagaan - DPKO Sumba Timur</span>. Hak cipta dilindungi undang-undang.
+            </p>
+            <p class="text-[11px] text-stone-400 text-center sm:text-right">
+              Dashboard Capaian Literasi Asesmen Siswa • Multi-Periode
+            </p>
+          </div>
+        </footer>
     <!-- Bottom Navigation Bar Khusus Tampilan Mobile -->
     <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-stone-200 z-40 px-6 py-2 shadow-lg">
       <div class="flex justify-around items-center">
