@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-100">
+<html lang="id" class="h-full bg-stone-100">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Dashboard Capaian Literasi Asesmen Siswa (Perbaikan - Periode)</title>
+  <title>Dashboard Capaian Literasi Asesmen Siswa • Multi-Periode</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Supabase JS Client -->
@@ -16,22 +16,22 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white pb-20 sm:pb-0">
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white pb-20 sm:pb-0">
 
   <!-- ================= AREA LOGIN & REGISTER ================= -->
-  <div id="authSection" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8 border border-slate-200">
+  <div id="authSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-teal-950 to-stone-900">
+    <div class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8 border border-emerald-200/70">
       
       <!-- Logo / Header Auth -->
       <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white text-3xl shadow-lg shadow-indigo-500/30 mb-3">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-700 to-teal-600 text-white text-3xl shadow-lg shadow-emerald-700/30 mb-3">
           📚
         </div>
-        <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2">
-          <span>🛠️</span> Frontend Perbaikan • Dukungan Periode (Duplikat)
+        <div class="inline-flex items-center gap-1.5 bg-orange-100 text-orange-900 border border-orange-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2">
+          <span>🌿</span> Laman Utama • Multi-Periode (Duplikat)
         </div>
-        <h2 id="authTitle" class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">Masuk ke Dashboard</h2>
-        <p id="authSubtitle" class="text-xs text-slate-500 mt-1">Silakan masuk menggunakan akun Admin atau Guest Anda</p>
+        <h2 id="authTitle" class="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight">Masuk ke Dashboard</h2>
+        <p id="authSubtitle" class="text-xs text-stone-500 mt-1">Silakan masuk menggunakan akun Admin atau Guest Anda</p>
       </div>
 
       <!-- Pesan Alert / Error -->
@@ -40,24 +40,24 @@
       <!-- Form Login / Register -->
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Username</label>
-          <input type="text" id="authUsername" required placeholder="Masukkan username" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+          <label class="block text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Username</label>
+          <input type="text" id="authUsername" required placeholder="Masukkan username" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Password</label>
-          <input type="password" id="authPassword" required placeholder="Masukkan password" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+          <label class="block text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Password</label>
+          <input type="password" id="authPassword" required placeholder="Masukkan password" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition">
         </div>
 
-        <button type="submit" id="btnAuthSubmit" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold py-3 rounded-xl text-sm transition shadow-lg shadow-indigo-600/30">
+        <button type="submit" id="btnAuthSubmit" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-bold py-3 rounded-xl text-sm transition shadow-lg shadow-emerald-700/30">
           Masuk Sekarang
         </button>
       </form>
 
       <!-- Toggle Antara Login & Register -->
-      <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+      <div class="mt-6 pt-4 border-t border-stone-200 text-center text-xs text-stone-500">
         <span id="authToggleText">Belum memiliki password Guest?</span>
-        <button onclick="toggleAuthMode()" id="btnToggleAuth" class="text-indigo-600 font-bold hover:underline ml-1">
+        <button onclick="toggleAuthMode()" id="btnToggleAuth" class="text-orange-600 font-bold hover:underline ml-1">
           Daftar Guest Baru
         </button>
       </div>
@@ -69,32 +69,32 @@
   <div id="mainDashboard" class="hidden flex-1 flex flex-col relative">
     
     <!-- Top Header Bar -->
-    <header class="bg-indigo-800 text-white sticky top-0 z-30 shadow-md">
+    <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white sticky top-0 z-30 shadow-md border-b border-emerald-700/60">
       <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-700 flex items-center justify-center text-lg shadow-inner">
+          <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center text-lg shadow-sm">
             📖
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight">Dashboard Capaian Literasi Siswa</h1>
-              <span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm">
-                Frontend Perbaikan • Periode
+              <span class="bg-orange-400 text-stone-950 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm">
+                Edisi Multi-Periode
               </span>
             </div>
-            <p class="text-[10px] sm:text-xs text-indigo-200 hidden sm:block">Pemetaan Asesmen Membaca Kelas Awal - Berjenjang (Sumber: asesmen_literasi_duplicate)</p>
-            <p class="text-[10px] sm:text-xs text-indigo-200 hidden sm:block">Huruf - Kata - Suku Kata - Paragraf - Cerita Pendek</p>
+            <p class="text-[10px] sm:text-xs text-emerald-100 hidden sm:block">Pemetaan Asesmen Membaca Kelas Awal - Berjenjang (Sumber: asesmen_literasi_duplicate)</p>
+            <p class="text-[10px] sm:text-xs text-emerald-200/90 hidden sm:block">Huruf - Kata - Suku Kata - Paragraf - Cerita Pendek</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <span id="userBadge" class="bg-indigo-900/80 text-indigo-200 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-indigo-700/60 max-w-[120px] sm:max-w-none truncate">
+          <span id="userBadge" class="bg-emerald-950/70 text-emerald-100 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-emerald-600/50 max-w-[120px] sm:max-w-none truncate">
             👤 User
           </span>
-          <button onclick="loadData(true)" class="p-2 sm:px-3 sm:py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-medium transition active:scale-95 flex items-center gap-1" title="Refresh Data">
+          <button onclick="loadData(true)" class="p-2 sm:px-3 sm:py-1.5 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-medium transition active:scale-95 flex items-center gap-1 shadow-sm" title="Refresh Data">
             <span>🔄</span> <span class="hidden sm:inline">Refresh</span>
           </button>
-          <button onclick="handleLogout()" class="p-2 sm:px-3 sm:py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-medium transition active:scale-95 flex items-center gap-1" title="Keluar">
+          <button onclick="handleLogout()" class="p-2 sm:px-3 sm:py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-xs font-medium transition active:scale-95 flex items-center gap-1 shadow-sm" title="Keluar">
             <span>🚪</span> <span class="hidden sm:inline">Keluar</span>
           </button>
         </div>
@@ -104,42 +104,42 @@
     <!-- Main Content Body -->
     <main class="max-w-7xl mx-auto w-full p-3 sm:p-6 space-y-4 sm:space-y-6 flex-1">
 
-      <!-- Banner Keterangan Frontend Perbaikan -->
-      <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shadow-sm">
+      <!-- Banner Keterangan Laman Utama -->
+      <div class="bg-orange-50 border-l-4 border-l-orange-500 border border-orange-200 text-stone-900 rounded-2xl px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shadow-sm">
         <div class="flex items-center gap-2">
-          <span class="text-base">🛠️</span>
+          <span class="text-base">🌿</span>
           <span>
-            <b>Keterangan Versi:</b> Ini adalah <b>Frontend Perbaikan</b> yang sudah dilengkapi filter & pemetaan <b>Periode</b> (Periode Awal, Tengah, Akhir).
+            <b>Laman Utama (index.html):</b> Dilengkapi filter & pemetaan <b>Periode</b> (Periode Awal, Tengah, Akhir) untuk pemantauan capaian berjenjang.
           </span>
         </div>
-        <span class="text-[11px] font-bold bg-amber-200/80 text-amber-900 px-2.5 py-0.5 rounded-lg self-start sm:self-auto">
+        <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-lg self-start sm:self-auto">
           Tabel: asesmen_literasi_duplicate
         </span>
       </div>
 
       <!-- Loading State -->
       <div id="loading" class="flex flex-col justify-center items-center py-20">
-        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-700"></div>
-        <span id="loadingText" class="mt-4 text-xs text-slate-600 font-medium">Memuat Data Asesmen...</span>
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-700"></div>
+        <span id="loadingText" class="mt-4 text-xs text-stone-600 font-medium">Memuat Data Asesmen...</span>
       </div>
 
       <!-- Main Dashboard Content -->
       <div id="dashboardContent" class="hidden space-y-4 sm:space-y-6">
 
         <!-- Filter Card -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 transition-all">
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 transition-all">
           <div class="flex items-center justify-between mb-3 cursor-pointer sm:cursor-default" onclick="toggleFilterMobile()">
             <div class="flex items-center gap-2">
-              <span class="text-indigo-600 font-bold">🔍</span>
-              <h3 class="text-sm font-bold text-slate-800">Filter & Pemetaan Data</h3>
+              <span class="text-emerald-700 font-bold">🔍</span>
+              <h3 class="text-sm font-bold text-stone-800">Filter & Pemetaan Data</h3>
             </div>
-            <span id="mobileFilterIcon" class="text-slate-400 text-xs sm:hidden">▼ Tap untuk Atur</span>
+            <span id="mobileFilterIcon" class="text-stone-400 text-xs sm:hidden">▼ Tap untuk Atur</span>
           </div>
 
           <div id="filterInputsGroup" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-1">
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Periode Asesmen</label>
-              <select id="filterPeriode" onchange="applyFilters()" class="w-full bg-amber-50/70 border border-amber-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none font-bold text-amber-900">
+              <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Periode Asesmen</label>
+              <select id="filterPeriode" onchange="applyFilters()" class="w-full bg-orange-50 border border-orange-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-emerald-600 outline-none font-bold text-orange-950">
                 <option value="">Semua Periode</option>
                 <option value="Periode Awal">Periode Awal</option>
                 <option value="Periode Tengah">Periode Tengah</option>
@@ -147,34 +147,34 @@
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Kecamatan</label>
-              <select id="filterKecamatan" onchange="onKecamatanChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Kecamatan</label>
+              <select id="filterKecamatan" onchange="onKecamatanChange()" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
                 <option value="">Semua Kecamatan</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Sekolah</label>
-              <select id="filterSekolah" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Sekolah</label>
+              <select id="filterSekolah" onchange="applyFilters()" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
                 <option value="">Semua Sekolah</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Kelas</label>
-              <select id="filterKelas" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Kelas</label>
+              <select id="filterKelas" onchange="applyFilters()" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
                 <option value="">Semua Kelas</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Jenis Kelamin</label>
-              <select id="filterJK" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Jenis Kelamin</label>
+              <select id="filterJK" onchange="applyFilters()" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
                 <option value="">Semua Jenis Kelamin</option>
                 <option value="L">Laki-laki (L)</option>
                 <option value="P">Perempuan (P)</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Level Capaian Tertinggi</label>
-              <select id="filterCapaian" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none font-semibold text-indigo-700">
+              <label class="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Level Capaian Tertinggi</label>
+              <select id="filterCapaian" onchange="applyFilters()" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-emerald-600 outline-none font-semibold text-emerald-800">
                 <option value="">Semua Level</option>
                 <option value="Huruf">Huruf</option>
                 <option value="Suku Kata">Suku Kata</option>
@@ -190,68 +190,68 @@
         <!-- Kartu KPI Ringkasan -->
         <div id="sectionStats" class="space-y-2">
           <div class="flex items-center justify-between px-1">
-            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <h2 class="text-sm font-bold text-stone-800 flex items-center gap-1.5">
               <span>📊</span> Ringkasan Distribusi
             </h2>
-            <span id="activeFilterBadge" class="text-[10px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md border border-indigo-200 truncate max-w-[260px]">
+            <span id="activeFilterBadge" class="text-[10px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200 truncate max-w-[260px]">
               Semua Wilayah
             </span>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-            <div class="bg-slate-900 text-white p-3 rounded-2xl col-span-2 sm:col-span-1 shadow-sm flex sm:flex-col justify-between items-center sm:items-start">
+            <div class="bg-emerald-950 text-white p-3 rounded-2xl col-span-2 sm:col-span-1 shadow-sm flex sm:flex-col justify-between items-center sm:items-start border border-emerald-800">
               <div>
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Siswa</p>
+                <p class="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">Total Siswa</p>
                 <p id="countTotalSiswa" class="text-2xl font-black mt-0.5">0</p>
               </div>
-              <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-300 border border-slate-700">Filtered</span>
+              <span class="text-[10px] bg-emerald-900 px-2 py-0.5 rounded-full text-emerald-200 border border-emerald-700">Filtered</span>
             </div>
 
-            <div class="bg-orange-50/80 border border-orange-200 p-3 rounded-2xl text-left relative overflow-hidden">
-              <p class="text-[10px] font-bold text-orange-700 uppercase tracking-tight">Huruf</p>
+            <div class="bg-orange-50/90 border border-orange-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-orange-800 uppercase tracking-tight">Huruf</p>
               <div class="flex items-baseline justify-between mt-1">
-                <p id="countHuruf" class="text-xl font-extrabold text-orange-800">0</p>
-                <p id="percentHuruf" class="text-[10px] font-bold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded-md">0%</p>
+                <p id="countHuruf" class="text-xl font-extrabold text-orange-900">0</p>
+                <p id="percentHuruf" class="text-[10px] font-bold text-orange-700 bg-orange-100 px-1.5 py-0.5 rounded-md">0%</p>
               </div>
             </div>
 
-            <div class="bg-yellow-50/80 border border-yellow-200 p-3 rounded-2xl text-left relative overflow-hidden">
-              <p class="text-[10px] font-bold text-yellow-800 uppercase tracking-tight">Suku Kata</p>
+            <div class="bg-amber-50/90 border border-amber-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-amber-800 uppercase tracking-tight">Suku Kata</p>
               <div class="flex items-baseline justify-between mt-1">
-                <p id="countSukuKata" class="text-xl font-extrabold text-yellow-900">0</p>
-                <p id="percentSukuKata" class="text-[10px] font-bold text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded-md">0%</p>
+                <p id="countSukuKata" class="text-xl font-extrabold text-amber-900">0</p>
+                <p id="percentSukuKata" class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">0%</p>
               </div>
             </div>
 
-            <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-2xl text-left relative overflow-hidden">
-              <p class="text-[10px] font-bold text-amber-700 uppercase tracking-tight">Kata</p>
+            <div class="bg-yellow-50/90 border border-yellow-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-yellow-800 uppercase tracking-tight">Kata</p>
               <div class="flex items-baseline justify-between mt-1">
-                <p id="countKata" class="text-xl font-extrabold text-amber-800">0</p>
-                <p id="percentKata" class="text-[10px] font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-md">0%</p>
+                <p id="countKata" class="text-xl font-extrabold text-yellow-900">0</p>
+                <p id="percentKata" class="text-[10px] font-bold text-yellow-800 bg-yellow-100 px-1.5 py-0.5 rounded-md">0%</p>
               </div>
             </div>
 
-            <div class="bg-emerald-50/80 border border-emerald-200 p-3 rounded-2xl text-left relative overflow-hidden">
-              <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-tight">Paragraf</p>
+            <div class="bg-emerald-50/90 border border-emerald-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-tight">Paragraf</p>
               <div class="flex items-baseline justify-between mt-1">
-                <p id="countParagraf" class="text-xl font-extrabold text-emerald-800">0</p>
-                <p id="percentParagraf" class="text-[10px] font-bold text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-md">0%</p>
+                <p id="countParagraf" class="text-xl font-extrabold text-emerald-900">0</p>
+                <p id="percentParagraf" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-md">0%</p>
               </div>
             </div>
 
-            <div class="bg-teal-50/80 border border-teal-200 p-3 rounded-2xl text-left relative overflow-hidden">
-              <p class="text-[10px] font-bold text-teal-700 uppercase tracking-tight">Cerita Pendek</p>
+            <div class="bg-teal-50/90 border border-teal-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-teal-800 uppercase tracking-tight">Cerita Pendek</p>
               <div class="flex items-baseline justify-between mt-1">
-                <p id="countCeritaPendek" class="text-xl font-extrabold text-teal-800">0</p>
-                <p id="percentCeritaPendek" class="text-[10px] font-bold text-teal-600 bg-teal-100 px-1.5 py-0.5 rounded-md">0%</p>
+                <p id="countCeritaPendek" class="text-xl font-extrabold text-teal-900">0</p>
+                <p id="percentCeritaPendek" class="text-[10px] font-bold text-teal-700 bg-teal-100 px-1.5 py-0.5 rounded-md">0%</p>
               </div>
             </div>
 
-            <div class="bg-blue-50/80 border border-blue-200 p-3 rounded-2xl text-left col-span-2 sm:col-span-1 relative overflow-hidden">
-              <p class="text-[10px] font-bold text-blue-700 uppercase tracking-tight">Pertanyaan</p>
+            <div class="bg-cyan-50/90 border border-cyan-200 p-3 rounded-2xl text-left col-span-2 sm:col-span-1 relative overflow-hidden">
+              <p class="text-[10px] font-bold text-cyan-800 uppercase tracking-tight">Pertanyaan</p>
               <div class="flex items-baseline justify-between mt-1">
-                <p id="countPertanyaan" class="text-xl font-extrabold text-blue-800">0</p>
-                <p id="percentPertanyaan" class="text-[10px] font-bold text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded-md">0%</p>
+                <p id="countPertanyaan" class="text-xl font-extrabold text-cyan-900">0</p>
+                <p id="percentPertanyaan" class="text-[10px] font-bold text-cyan-700 bg-cyan-100 px-1.5 py-0.5 rounded-md">0%</p>
               </div>
             </div>
           </div>
@@ -261,20 +261,20 @@
         <div id="sectionCharts" class="pt-2">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm sm:text-base font-bold text-slate-800">📈 Visualisasi Grafik</h2>
-              <p class="text-[11px] text-slate-500">Perbandingan jenjang membaca siswa</p>
+              <h2 class="text-sm sm:text-base font-bold text-stone-800">📈 Visualisasi Grafik</h2>
+              <p class="text-[11px] text-stone-500">Perbandingan jenjang membaca siswa</p>
             </div>
-            <button onclick="exportChartsDirectPDF()" id="btnExportChartsPDF" class="w-full sm:w-auto bg-indigo-600 active:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2">
+            <button onclick="exportChartsDirectPDF()" id="btnExportChartsPDF" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2">
               <span>📊</span> Ekspor PDF Grafik
             </button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-between">
               <div>
-                <h3 id="chartBarTitle" class="text-sm font-bold text-slate-800">📊 Capaian Per Kecamatan</h3>
-                <p id="chartBarSubtitle" class="text-[10px] text-slate-500">Jumlah siswa pada tiap jenjang</p>
-                <div id="filterInfoBar" class="mt-2 inline-block bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                <h3 id="chartBarTitle" class="text-sm font-bold text-stone-800">📊 Capaian Per Kecamatan</h3>
+                <p id="chartBarSubtitle" class="text-[10px] text-stone-500">Jumlah siswa pada tiap jenjang</p>
+                <div id="filterInfoBar" class="mt-2 inline-block bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-md text-[10px] font-semibold">
                   📌 Filter: Semua Wilayah
                 </div>
               </div>
@@ -283,11 +283,11 @@
               </div>
             </div>
 
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200 flex flex-col justify-between">
               <div>
-                <h3 class="text-sm font-bold text-slate-800">🍰 Proporsi Kemampuan Siswa</h3>
-                <p class="text-[10px] text-slate-500">Persentase kontribusi jenjang membaca</p>
-                <div id="filterInfoPie" class="mt-2 inline-block bg-teal-50 border border-teal-200 text-teal-700 px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                <h3 class="text-sm font-bold text-stone-800">🍰 Proporsi Kemampuan Siswa</h3>
+                <p class="text-[10px] text-stone-500">Persentase kontribusi jenjang membaca</p>
+                <div id="filterInfoPie" class="mt-2 inline-block bg-orange-50 border border-orange-200 text-orange-800 px-2 py-0.5 rounded-md text-[10px] font-semibold">
                   📌 Filter: Semua Wilayah
                 </div>
               </div>
@@ -302,15 +302,15 @@
         </div>
 
         <!-- Tabel Detail Data -->
-        <div id="tableSection" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div id="tableSection" class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200 space-y-3">
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5">
             <div>
-              <h3 class="text-sm font-bold text-slate-800">Rincian Hasil Asesmen Siswa</h3>
-              <p class="text-[11px] text-slate-500">Data hasil pengujian membaca berjenjang (termasuk keterangan Periode)</p>
+              <h3 class="text-sm font-bold text-stone-800">Rincian Hasil Asesmen Siswa</h3>
+              <p class="text-[11px] text-stone-500">Data hasil pengujian membaca berjenjang (termasuk keterangan Periode)</p>
             </div>
             <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
-              <input type="text" id="searchInput" placeholder="Cari nama, sekolah, kecamatan, periode..." class="bg-slate-50 border border-slate-300 text-xs rounded-xl p-2.5 w-full sm:w-64 focus:ring-2 focus:ring-indigo-500 outline-none">
-              <button onclick="exportTableDirectPDF()" id="btnExportTablePDF" class="w-full sm:w-auto bg-emerald-600 active:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 whitespace-nowrap">
+              <input type="text" id="searchInput" placeholder="Cari nama, sekolah, kecamatan, periode..." class="bg-stone-50 border border-stone-300 text-xs rounded-xl p-2.5 w-full sm:w-64 focus:ring-2 focus:ring-emerald-600 outline-none">
+              <button onclick="exportTableDirectPDF()" id="btnExportTablePDF" class="w-full sm:w-auto bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-md shadow-orange-600/20 flex items-center justify-center gap-2 whitespace-nowrap">
                 <span>📄</span> Ekspor Rincian PDF
               </button>
             </div>
@@ -318,8 +318,8 @@
           
           <div class="overflow-x-auto -mx-4 sm:mx-0">
             <div class="inline-block min-w-full align-middle px-4 sm:px-0">
-              <table class="w-full text-xs text-left text-slate-600 border-collapse">
-                <thead class="text-[10px] text-slate-700 uppercase bg-slate-100 border-b">
+              <table class="w-full text-xs text-left text-stone-600 border-collapse">
+                <thead class="text-[10px] text-stone-700 uppercase bg-emerald-50/80 border-b border-emerald-200">
                   <tr>
                     <th class="p-2.5 min-w-[140px]">Nama Siswa</th>
                     <th class="p-2.5 min-w-[120px]">Sekolah / Kelas</th>
@@ -342,17 +342,17 @@
     </main>
 
     <!-- Bottom Navigation Bar Khusus Tampilan Mobile -->
-    <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-6 py-2 shadow-lg">
+    <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-stone-200 z-40 px-6 py-2 shadow-lg">
       <div class="flex justify-around items-center">
-        <button onclick="scrollToSection('sectionStats')" class="flex flex-col items-center gap-1 text-indigo-600 active:scale-95 transition">
+        <button onclick="scrollToSection('sectionStats')" class="flex flex-col items-center gap-1 text-emerald-700 active:scale-95 transition">
           <span class="text-lg">📊</span>
           <span class="text-[10px] font-bold">Ringkasan</span>
         </button>
-        <button onclick="scrollToSection('sectionCharts')" class="flex flex-col items-center gap-1 text-slate-500 hover:text-indigo-600 active:scale-95 transition">
+        <button onclick="scrollToSection('sectionCharts')" class="flex flex-col items-center gap-1 text-stone-500 hover:text-emerald-700 active:scale-95 transition">
           <span class="text-lg">📈</span>
           <span class="text-[10px] font-bold">Grafik</span>
         </button>
-        <button id="navBtnTable" onclick="scrollToSection('tableSection')" class="flex flex-col items-center gap-1 text-slate-500 hover:text-indigo-600 active:scale-95 transition">
+        <button id="navBtnTable" onclick="scrollToSection('tableSection')" class="flex flex-col items-center gap-1 text-stone-500 hover:text-emerald-700 active:scale-95 transition">
           <span class="text-lg">📄</span>
           <span class="text-[10px] font-bold">Rincian</span>
         </button>
@@ -390,12 +390,12 @@
     };
 
     const CATEGORY_COLORS = {
-      'Huruf': '#f97316',
-      'Suku Kata': '#eab308',
-      'Kata': '#f59e0b',
-      'Paragraf': '#10b981',
-      'Cerita Pendek': '#14b8a6',
-      'Pertanyaan': '#3b82f6'
+      'Huruf': '#ea580c',
+      'Suku Kata': '#d97706',
+      'Kata': '#ca8a04',
+      'Paragraf': '#059669',
+      'Cerita Pendek': '#0d9488',
+      'Pertanyaan': '#0284c7'
     };
 
     const LITERACY_STAGES = [
@@ -951,8 +951,8 @@
             tooltip: { mode: 'index', intersect: false }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 8, weight: 'bold' }, color: '#334155' } },
-            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(203, 213, 225, 0.4)' } }
+            x: { grid: { display: false }, ticks: { font: { size: 8, weight: 'bold' }, color: '#44403c' } },
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(214, 211, 209, 0.45)' } }
           }
         }
       });
@@ -1002,7 +1002,7 @@
       tbody.innerHTML = '';
 
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-slate-400">Tidak ada data siswa yang cocok dengan filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-stone-400">Tidak ada data siswa yang cocok dengan filter.</td></tr>`;
         return;
       }
 
@@ -1010,24 +1010,24 @@
 
       data.forEach(item => {
         const tr = document.createElement('tr');
-        tr.className = "border-b hover:bg-slate-50 transition";
+        tr.className = "border-b border-stone-100 hover:bg-emerald-50/40 transition";
         
         tr.innerHTML = `
-          <td class="p-2.5 font-bold text-slate-800">
+          <td class="p-2.5 font-bold text-stone-800">
             ${item["Nama Siswa"] || '-'}
-            <div class="text-[9px] text-slate-400 font-normal">JK: ${item["Jenis Kelamin"] || '-'} | Kec. ${item["Kecamatan"] || '-'}</div>
+            <div class="text-[9px] text-stone-400 font-normal">JK: ${item["Jenis Kelamin"] || '-'} | Kec. ${item["Kecamatan"] || '-'}</div>
           </td>
           <td class="p-2.5">
-            <div class="font-semibold text-slate-700">${item["Nama Sekolah"] || '-'}</div>
-            <div class="text-[9px] text-slate-400">Kelas ${item["Kelas"] || '-'}</div>
+            <div class="font-semibold text-stone-700">${item["Nama Sekolah"] || '-'}</div>
+            <div class="text-[9px] text-stone-400">Kelas ${item["Kelas"] || '-'}</div>
           </td>
-          <td class="p-2.5 text-center font-semibold text-amber-800 bg-amber-50/50">${item["Periode"] || 'Periode Awal'}</td>
-          <td class="p-2.5 text-center text-slate-500">${item["Huruf"] ?? '-'}</td>
-          <td class="p-2.5 text-center text-slate-500">${item["Suku Kata"] ?? '-'}</td>
-          <td class="p-2.5 text-center text-slate-500">${item["Kata"] ?? '-'}</td>
-          <td class="p-2.5 text-center font-bold text-emerald-700 bg-emerald-50/50">${item["Paragraf"] ?? '-'}</td>
-          <td class="p-2.5 text-center font-bold text-teal-700 bg-teal-50/50">${item["Cerita Pendek"] ?? '-'}</td>
-          <td class="p-2.5 text-center font-bold text-blue-700 bg-blue-50/50">${item["Pertanyaan"] ?? '-'}</td>
+          <td class="p-2.5 text-center font-semibold text-orange-900 bg-orange-50/60">${item["Periode"] || 'Periode Awal'}</td>
+          <td class="p-2.5 text-center text-stone-500">${item["Huruf"] ?? '-'}</td>
+          <td class="p-2.5 text-center text-stone-500">${item["Suku Kata"] ?? '-'}</td>
+          <td class="p-2.5 text-center text-stone-500">${item["Kata"] ?? '-'}</td>
+          <td class="p-2.5 text-center font-bold text-emerald-800 bg-emerald-50/60">${item["Paragraf"] ?? '-'}</td>
+          <td class="p-2.5 text-center font-bold text-teal-800 bg-teal-50/60">${item["Cerita Pendek"] ?? '-'}</td>
+          <td class="p-2.5 text-center font-bold text-cyan-800 bg-cyan-50/60">${item["Pertanyaan"] ?? '-'}</td>
         `;
         fragment.appendChild(tr);
       });
@@ -1154,21 +1154,21 @@
 
               doc.setFontSize(14);
               doc.setFont("helvetica", "bold");
-              doc.setTextColor(15, 23, 42);
-              doc.text("LAPORAN CAPAIAN LITERASI SISWA (FRONTEND PERBAIKAN)", pageWidth / 2, 12, { align: "center" });
+              doc.setTextColor(6, 78, 59);
+              doc.text("LAPORAN CAPAIAN LITERASI SISWA (LAMAN UTAMA - MULTI-PERIODE)", pageWidth / 2, 12, { align: "center" });
 
               doc.setFontSize(9.5);
               doc.setFont("helvetica", "bold");
-              doc.setTextColor(67, 56, 202);
+              doc.setTextColor(4, 120, 87);
               doc.text(`Periode: ${valPeriode} | Sekolah: ${valSekolah} | ${valKelas} | Kecamatan: ${valKecamatan}`, pageWidth / 2, 17, { align: "center" });
 
               doc.setLineWidth(0.5);
-              doc.setDrawColor(51, 65, 85);
+              doc.setDrawColor(16, 185, 129);
               doc.line(10, 20, pageWidth - 10, 20);
 
               doc.setFontSize(8);
               doc.setFont("helvetica", "normal");
-              doc.setTextColor(100, 116, 139);
+              doc.setTextColor(120, 113, 108);
               doc.text(`Tanggal Unduh: ${currentDate} | Total: ${totalSiswa} Siswa`, 10, 24);
               doc.text(`Tanggal Asesmen: ${tanggalAsesmenVal}`, pageWidth - 10, 24, { align: "right" });
 
@@ -1192,15 +1192,15 @@
                 body: summaryData,
                 theme: 'grid',
                 styles: { fontSize: 8.5, fontStyle: 'bold', halign: 'center', cellPadding: 2.5 },
-                headStyles: { fillColor: [248, 250, 252], textColor: [15, 23, 42] },
+                headStyles: { fillColor: [236, 253, 245], textColor: [6, 78, 59] },
                 columnStyles: {
-                  0: { textColor: [15, 23, 42] },
-                  1: { textColor: [194, 65, 12], fillColor: [255, 247, 237] },
-                  2: { textColor: [161, 98, 7], fillColor: [254, 252, 232] },
-                  3: { textColor: [180, 83, 9], fillColor: [255, 251, 235] },
-                  4: { textColor: [4, 120, 87], fillColor: [236, 253, 245] },
-                  5: { textColor: [15, 118, 110], fillColor: [240, 253, 250] },
-                  6: { textColor: [29, 78, 216], fillColor: [239, 246, 255] }
+                  0: { textColor: [6, 78, 59] },
+                  1: { textColor: [154, 52, 18], fillColor: [255, 247, 237] },
+                  2: { textColor: [146, 64, 14], fillColor: [255, 251, 235] },
+                  3: { textColor: [133, 77, 14], fillColor: [254, 252, 232] },
+                  4: { textColor: [6, 95, 70], fillColor: [236, 253, 245] },
+                  5: { textColor: [17, 94, 89], fillColor: [240, 253, 250] },
+                  6: { textColor: [7, 89, 133], fillColor: [240, 249, 255] }
                 }
               });
 
@@ -1218,7 +1218,7 @@
 
               doc.setFontSize(8.5);
               doc.setFont("helvetica", "bold");
-              doc.setTextColor(67, 56, 202);
+              doc.setTextColor(4, 120, 87);
               doc.text(`Data: ${filterSummaryText}`, 10, currentY);
               currentY += 5;
 
@@ -1229,7 +1229,7 @@
 
               doc.setFontSize(10);
               doc.setFont("helvetica", "bold");
-              doc.setTextColor(15, 23, 42);
+              doc.setTextColor(28, 25, 23);
               doc.text(titleBar, leftColX, currentY);
 
               if (barBase64) {
@@ -1238,7 +1238,7 @@
 
               doc.setFontSize(10);
               doc.setFont("helvetica", "bold");
-              doc.setTextColor(15, 23, 42);
+              doc.setTextColor(28, 25, 23);
               doc.text("Proporsi & Detail Capaian Membaca", rightColX, currentY);
 
               const pieSize = 72;
@@ -1263,19 +1263,19 @@
                 theme: 'striped',
                 tableWidth: colWidth,
                 styles: { fontSize: 7, cellPadding: 1.2, halign: 'center' },
-                headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold' },
+                headStyles: { fillColor: [4, 120, 87], textColor: [255, 255, 255], fontStyle: 'bold' },
                 columnStyles: {
                   0: { halign: 'left', fontStyle: 'bold' },
                   1: { halign: 'center' },
-                  2: { halign: 'center', fontStyle: 'bold', textColor: [67, 56, 202] }
+                  2: { halign: 'center', fontStyle: 'bold', textColor: [4, 120, 87] }
                 }
               });
 
               doc.setFontSize(7);
-              doc.setTextColor(148, 163, 184);
-              doc.text("Dashboard Capaian Literasi Siswa (Frontend Perbaikan - Periode) - Laporan Grafik Ekspor", pageWidth / 2, pageHeight - 4, { align: "center" });
+              doc.setTextColor(168, 162, 158);
+              doc.text("Dashboard Capaian Literasi Siswa (index.html - Multi-Periode) - Laporan Grafik Ekspor", pageWidth / 2, pageHeight - 4, { align: "center" });
 
-              const fileNameStr = generatePDFFileName("Grafik_Literasi_Perbaikan");
+              const fileNameStr = generatePDFFileName("Grafik_Literasi_Periode");
               doc.save(fileNameStr);
 
             } catch (err) {
@@ -1317,16 +1317,17 @@
 
               doc.setFontSize(13);
               doc.setFont("helvetica", "bold");
-              doc.text("RINCIAN HASIL ASESMEN MEMBACA SISWA (FRONTEND PERBAIKAN)", pageWidth / 2, 10, { align: "center" });
+              doc.setTextColor(6, 78, 59);
+              doc.text("RINCIAN HASIL ASESMEN MEMBACA SISWA (LAMAN UTAMA - MULTI-PERIODE)", pageWidth / 2, 10, { align: "center" });
 
               doc.setFontSize(9);
               doc.setFont("helvetica", "bold");
-              doc.setTextColor(67, 56, 202);
+              doc.setTextColor(194, 65, 12);
               doc.text(`Periode: ${valPeriode} | Sekolah: ${valSekolah} | ${valKelas} | Kecamatan: ${valKecamatan}`, pageWidth / 2, 15, { align: "center" });
               
               doc.setFontSize(7.5);
               doc.setFont("helvetica", "normal");
-              doc.setTextColor(85, 85, 85);
+              doc.setTextColor(120, 113, 108);
               doc.text(`Tanggal Unduh: ${currentDate} | Total: ${filteredDataCache.length} Siswa`, 10, 20);
               doc.text(`Tanggal Asesmen: ${tanggalAsesmenVal}`, pageWidth - 10, 20, { align: "right" });
 
@@ -1358,7 +1359,7 @@
                 body: tableBody,
                 theme: 'grid',
                 styles: { fontSize: 7.5, cellPadding: 2, overflow: 'linebreak' },
-                headStyles: { fillColor: [241, 245, 249], textColor: [51, 65, 85], fontStyle: 'bold', halign: 'center' },
+                headStyles: { fillColor: [236, 253, 245], textColor: [6, 78, 59], fontStyle: 'bold', halign: 'center' },
                 columnStyles: {
                   0: { halign: 'center', cellWidth: 9 },
                   1: { cellWidth: 40 },
@@ -1377,16 +1378,16 @@
                 didDrawPage: (data) => {
                   const pageCount = doc.internal.getNumberOfPages();
                   doc.setFontSize(7);
-                  doc.setTextColor(128, 128, 128);
+                  doc.setTextColor(120, 113, 108);
                   doc.text(
-                    `Dashboard Literasi Asesmen Siswa (Frontend Perbaikan - Periode) | Halaman ${data.pageNumber} dari ${pageCount}`,
+                    `Dashboard Literasi Asesmen Siswa (index.html - Multi-Periode) | Halaman ${data.pageNumber} dari ${pageCount}`,
                     10,
                     pageHeight - 6
                   );
                 }
               });
 
-              const fileNameStr = generatePDFFileName("Rincian_Asesmen_Perbaikan");
+              const fileNameStr = generatePDFFileName("Rincian_Asesmen_Periode");
               doc.save(fileNameStr);
 
             } catch (err) {
