@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dashboard Capaian Literasi Asesmen Siswa (Perbaikan - Periode)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="data:,">
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white pb-20 sm:pb-0">
+
+  <!-- ================= AREA LOGIN & REGISTER ================= -->
+  <div id="authSection" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8 border border-slate-200">
+      
+      <!-- Logo / Header Auth -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white text-3xl shadow-lg shadow-indigo-500/30 mb-3">
+          📚
+        </div>
+        <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2">
+          <span>🛠️</span> Frontend Perbaikan • Dukungan Periode (Duplikat)
+        </div>
+        <h2 id="authTitle" class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">Masuk ke Dashboard</h2>
+        <p id="authSubtitle" class="text-xs text-slate-500 mt-1">Silakan masuk menggunakan akun Admin atau Guest Anda</p>
+      </div>
+
+      <!-- Pesan Alert / Error -->
+      <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
+
+      <!-- Form Login / Register -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Username</label>
+          <input type="text" id="authUsername" required placeholder="Masukkan username" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+          <input type="password" id="authPassword" required placeholder="Masukkan password" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+        </div>
+
+        <button type="submit" id="btnAuthSubmit" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold py-3 rounded-xl text-sm transition shadow-lg shadow-indigo-600/30">
+          Masuk Sekarang
+        </button>
+      </form>
+
+      <!-- Toggle Antara Login & Register -->
+      <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+        <span id="authToggleText">Belum memiliki password Guest?</span>
+        <button onclick="toggleAuthMode()" id="btnToggleAuth" class="text-indigo-600 font-bold hover:underline ml-1">
+          Daftar Guest Baru
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= AREA DASHBOARD ================= -->
+  <div id="mainDashboard" class="hidden flex-1 flex flex-col relative">
+    
+    <!-- Top Header Bar -->
+    <header class="bg-indigo-800 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-700 flex items-center justify-center text-lg shadow-inner">
+            📖
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight">Dashboard Capaian Literasi Siswa</h1>
+              <span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm">
+                Frontend Perbaikan • Periode
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-xs text-indigo-200 hidden sm:block">Pemetaan Asesmen Membaca Kelas Awal - Berjenjang (Sumber: asesmen_literasi_duplicate)</p>
+            <p class="text-[10px] sm:text-xs text-indigo-200 hidden sm:block">Huruf - Kata - Suku Kata - Paragraf - Cerita Pendek</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="userBadge" class="bg-indigo-900/80 text-indigo-200 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-indigo-700/60 max-w-[120px] sm:max-w-none truncate">
+            👤 User
+          </span>
+          <button onclick="loadData(true)" class="p-2 sm:px-3 sm:py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-medium transition active:scale-95 flex items-center gap-1" title="Refresh Data">
+            <span>🔄</span> <span class="hidden sm:inline">Refresh</span>
+          </button>
+          <button onclick="handleLogout()" class="p-2 sm:px-3 sm:py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-medium transition active:scale-95 flex items-center gap-1" title="Keluar">
+            <span>🚪</span> <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="max-w-7xl mx-auto w-full p-3 sm:p-6 space-y-4 sm:space-y-6 flex-1">
+
+      <!-- Banner Keterangan Frontend Perbaikan -->
+      <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🛠️</span>
+          <span>
+            <b>Keterangan Versi:</b> Ini adalah <b>Frontend Perbaikan</b> yang sudah dilengkapi filter & pemetaan <b>Periode</b> (Periode Awal, Tengah, Akhir).
+          </span>
+        </div>
+        <span class="text-[11px] font-bold bg-amber-200/80 text-amber-900 px-2.5 py-0.5 rounded-lg self-start sm:self-auto">
+          Tabel: asesmen_literasi_duplicate
+        </span>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loading" class="flex flex-col justify-center items-center py-20">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-700"></div>
+        <span id="loadingText" class="mt-4 text-xs text-slate-600 font-medium">Memuat Data Asesmen...</span>
+      </div>
+
+      <!-- Main Dashboard Content -->
+      <div id="dashboardContent" class="hidden space-y-4 sm:space-y-6">
+
+        <!-- Filter Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 transition-all">
+          <div class="flex items-center justify-between mb-3 cursor-pointer sm:cursor-default" onclick="toggleFilterMobile()">
+            <div class="flex items-center gap-2">
+              <span class="text-indigo-600 font-bold">🔍</span>
+              <h3 class="text-sm font-bold text-slate-800">Filter & Pemetaan Data</h3>
+            </div>
+            <span id="mobileFilterIcon" class="text-slate-400 text-xs sm:hidden">▼ Tap untuk Atur</span>
+          </div>
+
+          <div id="filterInputsGroup" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-1">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Periode Asesmen</label>
+              <select id="filterPeriode" onchange="applyFilters()" class="w-full bg-amber-50/70 border border-amber-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none font-bold text-amber-900">
+                <option value="">Semua Periode</option>
+                <option value="Periode Awal">Periode Awal</option>
+                <option value="Periode Tengah">Periode Tengah</option>
+                <option value="Periode Akhir">Periode Akhir</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Kecamatan</label>
+              <select id="filterKecamatan" onchange="onKecamatanChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="">Semua Kecamatan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Sekolah</label>
+              <select id="filterSekolah" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="">Semua Sekolah</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Kelas</label>
+              <select id="filterKelas" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="">Semua Kelas</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Jenis Kelamin</label>
+              <select id="filterJK" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="">Semua Jenis Kelamin</option>
+                <option value="L">Laki-laki (L)</option>
+                <option value="P">Perempuan (P)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Level Capaian Tertinggi</label>
+              <select id="filterCapaian" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none font-semibold text-indigo-700">
+                <option value="">Semua Level</option>
+                <option value="Huruf">Huruf</option>
+                <option value="Suku Kata">Suku Kata</option>
+                <option value="Kata">Kata</option>
+                <option value="Paragraf">Paragraf</option>
+                <option value="Cerita Pendek">Cerita Pendek</option>
+                <option value="Pertanyaan">Pertanyaan</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu KPI Ringkasan -->
+        <div id="sectionStats" class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span>📊</span> Ringkasan Distribusi
+            </h2>
+            <span id="activeFilterBadge" class="text-[10px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md border border-indigo-200 truncate max-w-[260px]">
+              Semua Wilayah
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            <div class="bg-slate-900 text-white p-3 rounded-2xl col-span-2 sm:col-span-1 shadow-sm flex sm:flex-col justify-between items-center sm:items-start">
+              <div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Siswa</p>
+                <p id="countTotalSiswa" class="text-2xl font-black mt-0.5">0</p>
+              </div>
+              <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-300 border border-slate-700">Filtered</span>
+            </div>
+
+            <div class="bg-orange-50/80 border border-orange-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-orange-700 uppercase tracking-tight">Huruf</p>
+              <div class="flex items-baseline justify-between mt-1">
+                <p id="countHuruf" class="text-xl font-extrabold text-orange-800">0</p>
+                <p id="percentHuruf" class="text-[10px] font-bold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded-md">0%</p>
+              </div>
+            </div>
+
+            <div class="bg-yellow-50/80 border border-yellow-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-yellow-800 uppercase tracking-tight">Suku Kata</p>
+              <div class="flex items-baseline justify-between mt-1">
+                <p id="countSukuKata" class="text-xl font-extrabold text-yellow-900">0</p>
+                <p id="percentSukuKata" class="text-[10px] font-bold text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded-md">0%</p>
+              </div>
+            </div>
+
+            <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-amber-700 uppercase tracking-tight">Kata</p>
+              <div class="flex items-baseline justify-between mt-1">
+                <p id="countKata" class="text-xl font-extrabold text-amber-800">0</p>
+                <p id="percentKata" class="text-[10px] font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-md">0%</p>
+              </div>
+            </div>
+
+            <div class="bg-emerald-50/80 border border-emerald-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-tight">Paragraf</p>
+              <div class="flex items-baseline justify-between mt-1">
+                <p id="countParagraf" class="text-xl font-extrabold text-emerald-800">0</p>
+                <p id="percentParagraf" class="text-[10px] font-bold text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-md">0%</p>
+              </div>
+            </div>
+
+            <div class="bg-teal-50/80 border border-teal-200 p-3 rounded-2xl text-left relative overflow-hidden">
+              <p class="text-[10px] font-bold text-teal-700 uppercase tracking-tight">Cerita Pendek</p>
+              <div class="flex items-baseline justify-between mt-1">
+                <p id="countCeritaPendek" class="text-xl font-extrabold text-teal-800">0</p>
+                <p id="percentCeritaPendek" class="text-[10px] font-bold text-teal-600 bg-teal-100 px-1.5 py-0.5 rounded-md">0%</p>
+              </div>
+            </div>
+
+            <div class="bg-blue-50/80 border border-blue-200 p-3 rounded-2xl text-left col-span-2 sm:col-span-1 relative overflow-hidden">
+              <p class="text-[10px] font-bold text-blue-700 uppercase tracking-tight">Pertanyaan</p>
+              <div class="flex items-baseline justify-between mt-1">
+                <p id="countPertanyaan" class="text-xl font-extrabold text-blue-800">0</p>
+                <p id="percentPertanyaan" class="text-[10px] font-bold text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded-md">0%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Ekspor PDF Grafik -->
+        <div id="sectionCharts" class="pt-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">📈 Visualisasi Grafik</h2>
+              <p class="text-[11px] text-slate-500">Perbandingan jenjang membaca siswa</p>
+            </div>
+            <button onclick="exportChartsDirectPDF()" id="btnExportChartsPDF" class="w-full sm:w-auto bg-indigo-600 active:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2">
+              <span>📊</span> Ekspor PDF Grafik
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <h3 id="chartBarTitle" class="text-sm font-bold text-slate-800">📊 Capaian Per Kecamatan</h3>
+                <p id="chartBarSubtitle" class="text-[10px] text-slate-500">Jumlah siswa pada tiap jenjang</p>
+                <div id="filterInfoBar" class="mt-2 inline-block bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                  📌 Filter: Semua Wilayah
+                </div>
+              </div>
+              <div class="relative w-full h-[260px] sm:h-[340px] mt-2 bg-white rounded-xl p-1">
+                <canvas id="chartBarKecamatan"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">🍰 Proporsi Kemampuan Siswa</h3>
+                <p class="text-[10px] text-slate-500">Persentase kontribusi jenjang membaca</p>
+                <div id="filterInfoPie" class="mt-2 inline-block bg-teal-50 border border-teal-200 text-teal-700 px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                  📌 Filter: Semua Wilayah
+                </div>
+              </div>
+              
+              <div class="w-full flex-1 flex items-center justify-center my-auto min-h-[260px] sm:min-h-[340px] bg-white rounded-xl p-2">
+                <div class="w-full max-w-[260px] sm:max-w-[300px] aspect-square flex items-center justify-center">
+                  <canvas id="chartProporsiMembaca"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Detail Data -->
+        <div id="tableSection" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Rincian Hasil Asesmen Siswa</h3>
+              <p class="text-[11px] text-slate-500">Data hasil pengujian membaca berjenjang (termasuk keterangan Periode)</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+              <input type="text" id="searchInput" placeholder="Cari nama, sekolah, kecamatan, periode..." class="bg-slate-50 border border-slate-300 text-xs rounded-xl p-2.5 w-full sm:w-64 focus:ring-2 focus:ring-indigo-500 outline-none">
+              <button onclick="exportTableDirectPDF()" id="btnExportTablePDF" class="w-full sm:w-auto bg-emerald-600 active:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 whitespace-nowrap">
+                <span>📄</span> Ekspor Rincian PDF
+              </button>
+            </div>
+          </div>
+          
+          <div class="overflow-x-auto -mx-4 sm:mx-0">
+            <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+              <table class="w-full text-xs text-left text-slate-600 border-collapse">
+                <thead class="text-[10px] text-slate-700 uppercase bg-slate-100 border-b">
+                  <tr>
+                    <th class="p-2.5 min-w-[140px]">Nama Siswa</th>
+                    <th class="p-2.5 min-w-[120px]">Sekolah / Kelas</th>
+                    <th class="p-2.5 text-center">Periode</th>
+                    <th class="p-2.5 text-center">Huruf</th>
+                    <th class="p-2.5 text-center">Suku Kata</th>
+                    <th class="p-2.5 text-center">Kata</th>
+                    <th class="p-2.5 text-center">Paragraf</th>
+                    <th class="p-2.5 text-center">Cerita</th>
+                    <th class="p-2.5 text-center">Tanya</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar Khusus Tampilan Mobile -->
+    <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-6 py-2 shadow-lg">
+      <div class="flex justify-around items-center">
+        <button onclick="scrollToSection('sectionStats')" class="flex flex-col items-center gap-1 text-indigo-600 active:scale-95 transition">
+          <span class="text-lg">📊</span>
+          <span class="text-[10px] font-bold">Ringkasan</span>
+        </button>
+        <button onclick="scrollToSection('sectionCharts')" class="flex flex-col items-center gap-1 text-slate-500 hover:text-indigo-600 active:scale-95 transition">
+          <span class="text-lg">📈</span>
+          <span class="text-[10px] font-bold">Grafik</span>
+        </button>
+        <button id="navBtnTable" onclick="scrollToSection('tableSection')" class="flex flex-col items-center gap-1 text-slate-500 hover:text-indigo-600 active:scale-95 transition">
+          <span class="text-lg">📄</span>
+          <span class="text-[10px] font-bold">Rincian</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    // --- KONFIGURASI SUPABASE CLIENT & TABEL DUPLIKAT PERBAIKAN ---
+    const SUPABASE_URL = 'https://pjyxgbvsyhaoofbwwooh.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqeXhnYnZzeWhhb29mYnd3b29oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2Mjc2NjAsImV4cCI6MjEwNjIwMzY2MH0.sHiVuPdP_StJioebd9RF8tMsTlrjs1QhmLo2qt-Cnk0';
+    const TABEL_NAME = 'asesmen_literasi_duplicate';
+    const TABEL_AUTH = 'password_amka';
+
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let rawData = [];
+    let filteredDataCache = [];
+    let chartBarKecamatanInstance = null;
+    let chartProporsiMembacaInstance = null;
+    let searchTimeout = null;
+    let isRegisterMode = false;
+
+    const whiteBackgroundPlugin = {
+      id: 'customCanvasBackgroundColor',
+      beforeDraw: (chart) => {
+        const {ctx} = chart;
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, chart.width, chart.height);
+        ctx.restore();
+      }
+    };
+
+    const CATEGORY_COLORS = {
+      'Huruf': '#f97316',
+      'Suku Kata': '#eab308',
+      'Kata': '#f59e0b',
+      'Paragraf': '#10b981',
+      'Cerita Pendek': '#14b8a6',
+      'Pertanyaan': '#3b82f6'
+    };
+
+    const LITERACY_STAGES = [
+      { key: 'Huruf', label: 'Huruf', type: 'max_error', threshold: 2 },
+      { key: 'Suku Kata', label: 'Suku Kata', type: 'max_error', threshold: 2 },
+      { key: 'Kata', label: 'Kata', type: 'max_error', threshold: 2 },
+      { key: 'Paragraf', label: 'Paragraf', type: 'max_error', threshold: 2 },
+      { key: 'Cerita Pendek', label: 'Cerita Pendek', type: 'max_error', threshold: 4 },
+      { key: 'Pertanyaan', label: 'Pertanyaan', type: 'min_correct', threshold: 5 }
+    ];
+
+    document.addEventListener("DOMContentLoaded", function() {
+      checkSession();
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(() => {
+            applyFilters();
+          }, 300);
+        });
+      }
+    });
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el && !el.classList.contains('hidden')) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function toggleFilterMobile() {
+      if (window.innerWidth < 640) {
+        const group = document.getElementById('filterInputsGroup');
+        const icon = document.getElementById('mobileFilterIcon');
+        if (group.classList.contains('hidden')) {
+          group.classList.remove('hidden');
+          icon.textContent = '▲ Tutup Filter';
+        } else {
+          group.classList.add('hidden');
+          icon.textContent = '▼ Tap untuk Atur';
+        }
+      }
+    }
+
+    function checkSession() {
+      const activeUser = JSON.parse(sessionStorage.getItem('dashboard_user'));
+      if (activeUser) {
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('mainDashboard').classList.remove('hidden');
+        document.getElementById('userBadge').textContent = `👤 ${activeUser.username}`;
+        
+        applyRolePermissions(activeUser.role);
+        loadData();
+
+        if (window.innerWidth < 640) {
+          const group = document.getElementById('filterInputsGroup');
+          if (group) group.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('authSection').classList.remove('hidden');
+        document.getElementById('mainDashboard').classList.add('hidden');
+      }
+    }
+
+    function applyRolePermissions(role) {
+      const tableSection = document.getElementById('tableSection');
+      const btnExportTablePDF = document.getElementById('btnExportTablePDF');
+      const navBtnTable = document.getElementById('navBtnTable');
+
+      if (role === 'guest') {
+        if (tableSection) tableSection.classList.add('hidden');
+        if (btnExportTablePDF) btnExportTablePDF.classList.add('hidden');
+        if (navBtnTable) navBtnTable.classList.add('hidden');
+      } else {
+        if (tableSection) tableSection.classList.remove('hidden');
+        if (btnExportTablePDF) btnExportTablePDF.classList.remove('hidden');
+        if (navBtnTable) navBtnTable.classList.remove('hidden');
+      }
+    }
+
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      const title = document.getElementById('authTitle');
+      const subtitle = document.getElementById('authSubtitle');
+      const btn = document.getElementById('btnAuthSubmit');
+      const toggleText = document.getElementById('authToggleText');
+      const btnToggle = document.getElementById('btnToggleAuth');
+
+      hideAuthAlert();
+
+      if (isRegisterMode) {
+        title.textContent = "Daftar Akun Guest Baru";
+        subtitle.textContent = "Buat password Guest Anda sendiri untuk mengakses dashboard";
+        btn.textContent = "Daftarkan Guest Baru";
+        toggleText.textContent = "Sudah memiliki akun?";
+        btnToggle.textContent = "Kembali ke Login";
+      } else {
+        title.textContent = "Masuk ke Dashboard";
+        subtitle.textContent = "Silakan masuk menggunakan akun Admin atau Guest Anda";
+        btn.textContent = "Masuk Sekarang";
+        toggleText.textContent = "Belum memiliki password Guest?";
+        btnToggle.textContent = "Daftar Guest Baru";
+      }
+    }
+
+    function showAuthAlert(message, isError = true) {
+      const alertEl = document.getElementById('authAlert');
+      alertEl.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'bg-emerald-50', 'text-emerald-700', 'border-rose-200', 'border-emerald-200');
+      
+      if (isError) {
+        alertEl.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+      } else {
+        alertEl.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+      }
+      
+      alertEl.textContent = message;
+    }
+
+    function hideAuthAlert() {
+      document.getElementById('authAlert').classList.add('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const usernameVal = document.getElementById('authUsername').value.trim();
+      const passwordVal = document.getElementById('authPassword').value.trim();
+      const btn = document.getElementById('btnAuthSubmit');
+
+      if (!usernameVal || !passwordVal) {
+        return showAuthAlert("Username dan Password wajib diisi!");
+      }
+
+      btn.disabled = true;
+
+      try {
+        if (isRegisterMode) {
+          btn.innerHTML = `<span>⏳ Mendaftarkan...</span>`;
+
+          const { data: existingUser } = await _supabase
+            .from(TABEL_AUTH)
+            .select('username')
+            .eq('username', usernameVal)
+            .maybeSingle();
+
+          if (existingUser) {
+            btn.disabled = false;
+            btn.textContent = "Daftarkan Guest Baru";
+            return showAuthAlert("Username sudah terdaftar! Gunakan username lain.");
+          }
+
+          const { error: insertError } = await _supabase
+            .from(TABEL_AUTH)
+            .insert([{ username: usernameVal, password: passwordVal, role: 'guest' }]);
+
+          if (insertError) throw insertError;
+
+          showAuthAlert("Pendaftaran berhasil! Silakan login.", false);
+          setTimeout(() => { toggleAuthMode(); }, 1200);
+
+        } else {
+          btn.innerHTML = `<span>⏳ Memverifikasi...</span>`;
+
+          const { data: userData, error: loginError } = await _supabase
+            .from(TABEL_AUTH)
+            .select('*')
+            .eq('username', usernameVal)
+            .eq('password', passwordVal)
+            .maybeSingle();
+
+          if (loginError) throw loginError;
+
+          if (!userData) {
+            btn.disabled = false;
+            btn.textContent = "Masuk Sekarang";
+            return showAuthAlert("Username atau Password salah!");
+          }
+
+          sessionStorage.setItem('dashboard_user', JSON.stringify({
+            username: userData.username,
+            role: userData.role || 'guest'
+          }));
+
+          checkSession();
+        }
+
+      } catch (err) {
+        console.error("Auth Error:", err);
+        showAuthAlert("Terjadi kesalahan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        if (!isRegisterMode) btn.textContent = "Masuk Sekarang";
+      }
+    }
+
+    function handleLogout() {
+      if (confirm("Terima Kasih")) {
+        sessionStorage.removeItem('dashboard_user');
+        sessionStorage.removeItem('amka_literasi_duplicate_cache');
+        sessionStorage.removeItem('amka_literasi_cache');
+        checkSession();
+      }
+    }
+
+    async function loadData(forceRefresh = false) {
+      const loadingEl = document.getElementById('loading');
+      const contentEl = document.getElementById('dashboardContent');
+      const loadingText = document.getElementById('loadingText');
+      const cacheKey = 'amka_literasi_duplicate_cache';
+
+      if (forceRefresh) {
+        sessionStorage.removeItem(cacheKey);
+      }
+
+      const cachedData = sessionStorage.getItem(cacheKey);
+      if (!forceRefresh && cachedData) {
+        try {
+          rawData = JSON.parse(cachedData);
+          populateFilterOptions();
+          applyFilters();
+          loadingEl.classList.add('hidden');
+          contentEl.classList.remove('hidden');
+          return;
+        } catch (e) {
+          console.warn("Gagal membaca cache, mengambil ulang data...");
+        }
+      }
+
+      loadingEl.classList.remove('hidden');
+      contentEl.classList.add('hidden');
+
+      try {
+        loadingText.textContent = "Menghitung total data pada asesmen_literasi_duplicate...";
+
+        const { count, error: countError } = await _supabase
+          .from(TABEL_NAME)
+          .select('*', { count: 'exact', head: true });
+
+        if (countError) throw countError;
+
+        if (!count || count === 0) {
+          alert(`Tabel '${TABEL_NAME}' masih kosong.`);
+          loadingEl.classList.add('hidden');
+          return;
+        }
+
+        const step = 1000;
+        const totalBatches = Math.ceil(count / step);
+        const fetchPromises = [];
+
+        const selectedColumns = 'id, "Periode", "Nama Siswa", "Nama Guru", "Nama Sekolah", "Kecamatan", "Kelas", "Jenis Kelamin", "Tanggal Asesmen", "Huruf", "Suku Kata", "Kata", "Paragraf", "Cerita Pendek", "Pertanyaan"';
+
+        loadingText.textContent = `Memuat ${count} Data Asesmen...`;
+
+        for (let i = 0; i < totalBatches; i++) {
+          const from = i * step;
+          const to = from + step - 1;
+
+          fetchPromises.push(
+            _supabase
+              .from(TABEL_NAME)
+              .select(selectedColumns)
+              .range(from, to)
+          );
+        }
+
+        const results = await Promise.all(fetchPromises);
+
+        let allData = [];
+        for (const res of results) {
+          if (res.error) throw res.error;
+          if (res.data) allData = allData.concat(res.data);
+        }
+
+        rawData = allData.map(item => {
+          item["Periode"] = (item["Periode"] && String(item["Periode"]).trim()) ? String(item["Periode"]).trim() : "Periode Awal";
+          item.capaianLiterasi = calculateHighestLevel(item);
+          return item;
+        });
+
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify(rawData));
+        } catch (e) {
+          console.warn("Storage browser penuh, data disimpan di memori ram saja.");
+        }
+
+        populateFilterOptions();
+        applyFilters();
+
+        loadingEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+
+      } catch (err) {
+        console.error("Detail Error:", err);
+        alert("Gagal mengambil data: " + err.message);
+      } finally {
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    function calculateHighestLevel(row) {
+      let highestPassed = "Huruf";
+
+      for (let stage of LITERACY_STAGES) {
+        let rawVal = row[stage.key];
+        if (rawVal === undefined || rawVal === null) break;
+
+        let valStr = String(rawVal).trim();
+        if (valStr === '' || valStr === '-') break;
+
+        let lowerVal = valStr.toLowerCase();
+        if (lowerVal === 'tidak' || lowerVal === 'tdk' || lowerVal === 'tidak lulus' || lowerVal === 'gagal' || lowerVal === 'false') {
+          break;
+        }
+
+        let isPass = false;
+        let numVal = parseFloat(valStr);
+
+        if (!isNaN(numVal)) {
+          if (stage.type === 'min_correct') {
+            isPass = numVal >= stage.threshold;
+          } else {
+            isPass = numVal <= stage.threshold;
+          }
+        } else {
+          isPass = lowerVal.includes("lulus") ||
+                   lowerVal.includes("ya") ||
+                   lowerVal.includes("lancar") ||
+                   lowerVal.includes("tanpa") ||
+                   lowerVal.includes("1-2") ||
+                   lowerVal === "0" ||
+                   lowerVal.includes("baik") ||
+                   lowerVal.includes("bisa") ||
+                   lowerVal.includes("<");
+        }
+
+        if (isPass) {
+          highestPassed = stage.label;
+        } else {
+          break;
+        }
+      }
+
+      return highestPassed;
+    }
+
+    function populateFilterOptions() {
+      const kecSet = new Set();
+      const kelasSet = new Set();
+
+      rawData.forEach(item => {
+        if (item["Kecamatan"] && item["Kecamatan"] !== '-') kecSet.add(item["Kecamatan"]);
+        if (item["Kelas"] && item["Kelas"] !== '-') kelasSet.add(item["Kelas"]);
+      });
+
+      fillSelect('filterKecamatan', Array.from(kecSet).sort());
+      fillSelect('filterKelas', Array.from(kelasSet).sort());
+      populateGroupedSekolahDropdown();
+    }
+
+    function populateGroupedSekolahDropdown(selectedKec = "") {
+      const selectSekolah = document.getElementById('filterSekolah');
+      const currentValue = selectSekolah.value;
+      selectSekolah.innerHTML = '<option value="">Semua Sekolah</option>';
+
+      const kecSekMap = {};
+
+      rawData.forEach(item => {
+        const kec = item["Kecamatan"] || "Lainnya";
+        const sek = item["Nama Sekolah"];
+        
+        if (selectedKec && kec !== selectedKec) return;
+
+        if (sek && sek !== '-') {
+          if (!kecSekMap[kec]) kecSekMap[kec] = new Set();
+          kecSekMap[kec].add(sek);
+        }
+      });
+
+      const sortedKec = Object.keys(kecSekMap).sort();
+
+      sortedKec.forEach(kec => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = `Kec. ${kec}`;
+
+        const sortedSekolah = Array.from(kecSekMap[kec]).sort();
+        sortedSekolah.forEach(sek => {
+          const opt = document.createElement('option');
+          opt.value = sek;
+          opt.textContent = sek;
+          optgroup.appendChild(opt);
+        });
+
+        selectSekolah.appendChild(optgroup);
+      });
+
+      selectSekolah.value = currentValue;
+    }
+
+    function onKecamatanChange() {
+      const kecVal = document.getElementById('filterKecamatan').value;
+      populateGroupedSekolahDropdown(kecVal);
+      applyFilters();
+    }
+
+    function fillSelect(elementId, items) {
+      const select = document.getElementById(elementId);
+      const currentValue = select.value;
+      select.innerHTML = select.options[0].outerHTML;
+      items.forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        select.appendChild(opt);
+      });
+      select.value = currentValue;
+    }
+
+    function applyFilters() {
+      const periodeVal = document.getElementById('filterPeriode').value;
+      const kecVal = document.getElementById('filterKecamatan').value;
+      const sekVal = document.getElementById('filterSekolah').value;
+      const kelasVal = document.getElementById('filterKelas').value;
+      const jkVal = document.getElementById('filterJK').value;
+      const capaianVal = document.getElementById('filterCapaian').value;
+      const searchInputEl = document.getElementById('searchInput');
+      const searchVal = searchInputEl ? searchInputEl.value.toLowerCase() : '';
+
+      filteredDataCache = rawData.filter(item => {
+        const matchesPeriode = !periodeVal || (item["Periode"] || "Periode Awal") === periodeVal;
+        const matchesKec = !kecVal || item["Kecamatan"] === kecVal;
+        const matchesSek = !sekVal || item["Nama Sekolah"] === sekVal;
+        const matchesKelas = !kelasVal || item["Kelas"] === kelasVal;
+        const matchesJK = !jkVal || item["Jenis Kelamin"] === jkVal;
+        const matchesCapaian = !capaianVal || item.capaianLiterasi === capaianVal;
+        
+        const namaSiswa = (item["Nama Siswa"] || "").toString().toLowerCase();
+        const namaSekolah = (item["Nama Sekolah"] || "").toString().toLowerCase();
+        const kecamatan = (item["Kecamatan"] || "").toString().toLowerCase();
+        const periodeText = (item["Periode"] || "").toString().toLowerCase();
+        const matchesSearch = !searchVal || namaSiswa.includes(searchVal) || namaSekolah.includes(searchVal) || kecamatan.includes(searchVal) || periodeText.includes(searchVal);
+
+        return matchesPeriode && matchesKec && matchesSek && matchesKelas && matchesJK && matchesCapaian && matchesSearch;
+      });
+
+      const filterSummaryText = getActiveFiltersSummary();
+      document.getElementById('activeFilterBadge').textContent = filterSummaryText;
+      document.getElementById('filterInfoBar').textContent = `📌 Filter: ${filterSummaryText}`;
+      document.getElementById('filterInfoPie').textContent = `📌 Filter: ${filterSummaryText}`;
+
+      updateLiteracyStats(filteredDataCache);
+      updateBarChart(filteredDataCache, kecVal, sekVal);
+      updateProporsiMembacaChart(filteredDataCache);
+      
+      const activeUser = JSON.parse(sessionStorage.getItem('dashboard_user'));
+      if (activeUser && activeUser.role !== 'guest') {
+        updateTable(filteredDataCache);
+      }
+    }
+
+    function updateLiteracyStats(data) {
+      const totalSiswa = data.length;
+      const total = totalSiswa || 1;
+      
+      const counts = { 'Huruf': 0, 'Suku Kata': 0, 'Kata': 0, 'Paragraf': 0, 'Cerita Pendek': 0, 'Pertanyaan': 0 };
+
+      data.forEach(item => {
+        if (counts[item.capaianLiterasi] !== undefined) {
+          counts[item.capaianLiterasi]++;
+        }
+      });
+
+      document.getElementById('countTotalSiswa').textContent = totalSiswa;
+      document.getElementById('countHuruf').textContent = counts['Huruf'];
+      document.getElementById('percentHuruf').textContent = Math.round((counts['Huruf'] / total) * 100) + '%';
+      document.getElementById('countSukuKata').textContent = counts['Suku Kata'];
+      document.getElementById('percentSukuKata').textContent = Math.round((counts['Suku Kata'] / total) * 100) + '%';
+      document.getElementById('countKata').textContent = counts['Kata'];
+      document.getElementById('percentKata').textContent = Math.round((counts['Kata'] / total) * 100) + '%';
+      document.getElementById('countParagraf').textContent = counts['Paragraf'];
+      document.getElementById('percentParagraf').textContent = Math.round((counts['Paragraf'] / total) * 100) + '%';
+      document.getElementById('countCeritaPendek').textContent = counts['Cerita Pendek'];
+      document.getElementById('percentCeritaPendek').textContent = Math.round((counts['Cerita Pendek'] / total) * 100) + '%';
+      document.getElementById('countPertanyaan').textContent = counts['Pertanyaan'];
+      document.getElementById('percentPertanyaan').textContent = Math.round((counts['Pertanyaan'] / total) * 100) + '%';
+    }
+
+    function updateBarChart(data, selectedKec = "", selectedSekolah = "") {
+      const categories = ['Huruf', 'Suku Kata', 'Kata', 'Paragraf', 'Cerita Pendek', 'Pertanyaan'];
+      const titleElem = document.getElementById('chartBarTitle');
+      const subtitleElem = document.getElementById('chartBarSubtitle');
+
+      let groupKey = "Kecamatan";
+      let labelPrefix = "Kec. ";
+
+      if (selectedSekolah) {
+        groupKey = "Kelas";
+        labelPrefix = "Kelas ";
+        titleElem.textContent = "📊 Capaian Per Kelas (" + selectedSekolah + ")";
+        subtitleElem.textContent = "Jumlah siswa per Kelas";
+      } else if (selectedKec) {
+        groupKey = "Nama Sekolah";
+        labelPrefix = "";
+        titleElem.textContent = "📊 Capaian Per Sekolah (Kec. " + selectedKec + ")";
+        subtitleElem.textContent = "Jumlah siswa per Sekolah";
+      } else {
+        groupKey = "Kecamatan";
+        labelPrefix = "Kec. ";
+        titleElem.textContent = "📊 Capaian Per Kecamatan";
+        subtitleElem.textContent = "Jumlah siswa per Kecamatan";
+      }
+
+      const rawGroups = data.map(i => i[groupKey] || '-').filter(g => g !== '-');
+      let groupList = Array.from(new Set(rawGroups)).sort();
+      if (groupList.length === 0) groupList = ['Tidak Ada Data'];
+
+      const datasets = categories.map(cat => ({
+        label: cat,
+        data: groupList.map(grp => {
+          if (grp === 'Tidak Ada Data') return 0;
+          return data.filter(i => (i[groupKey] || '-') === grp && i.capaianLiterasi === cat).length;
+        }),
+        backgroundColor: CATEGORY_COLORS[cat],
+        borderRadius: 4
+      }));
+
+      if (chartBarKecamatanInstance) chartBarKecamatanInstance.destroy();
+
+      const ctx = document.getElementById('chartBarKecamatan').getContext('2d');
+      chartBarKecamatanInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: groupList.map(g => {
+            if (g === 'Tidak Ada Data') return g;
+            if (labelPrefix === "Kelas ") {
+              const cleanG = g.toString().replace(/^kelas\s+/i, '').trim();
+              return "Kelas " + cleanG;
+            }
+            return labelPrefix + g;
+          }),
+          datasets: datasets
+        },
+        plugins: [whiteBackgroundPlugin],
+        options: {
+          animation: false,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 6, padding: 6, font: { size: 8, weight: 'bold' } } },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 8, weight: 'bold' }, color: '#334155' } },
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(203, 213, 225, 0.4)' } }
+          }
+        }
+      });
+    }
+
+    function updateProporsiMembacaChart(data) {
+      const categories = ['Huruf', 'Suku Kata', 'Kata', 'Paragraf', 'Cerita Pendek', 'Pertanyaan'];
+      const counts = categories.map(cat => data.filter(item => item.capaianLiterasi === cat).length);
+      const bgColors = categories.map(cat => CATEGORY_COLORS[cat]);
+
+      if (chartProporsiMembacaInstance) chartProporsiMembacaInstance.destroy();
+
+      const ctx = document.getElementById('chartProporsiMembaca').getContext('2d');
+      chartProporsiMembacaInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: categories,
+          datasets: [{ data: counts, backgroundColor: bgColors, hoverOffset: 4, borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        plugins: [whiteBackgroundPlugin],
+        options: {
+          animation: false,
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 1,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 6, padding: 6, font: { size: 8, weight: 'bold' } } },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const val = context.raw || 0;
+                  const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                  return ` ${context.label}: ${val} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateTable(data) {
+      const tbody = document.getElementById('tableBody');
+      if (!tbody) return;
+      
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-slate-400">Tidak ada data siswa yang cocok dengan filter.</td></tr>`;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = "border-b hover:bg-slate-50 transition";
+        
+        tr.innerHTML = `
+          <td class="p-2.5 font-bold text-slate-800">
+            ${item["Nama Siswa"] || '-'}
+            <div class="text-[9px] text-slate-400 font-normal">JK: ${item["Jenis Kelamin"] || '-'} | Kec. ${item["Kecamatan"] || '-'}</div>
+          </td>
+          <td class="p-2.5">
+            <div class="font-semibold text-slate-700">${item["Nama Sekolah"] || '-'}</div>
+            <div class="text-[9px] text-slate-400">Kelas ${item["Kelas"] || '-'}</div>
+          </td>
+          <td class="p-2.5 text-center font-semibold text-amber-800 bg-amber-50/50">${item["Periode"] || 'Periode Awal'}</td>
+          <td class="p-2.5 text-center text-slate-500">${item["Huruf"] ?? '-'}</td>
+          <td class="p-2.5 text-center text-slate-500">${item["Suku Kata"] ?? '-'}</td>
+          <td class="p-2.5 text-center text-slate-500">${item["Kata"] ?? '-'}</td>
+          <td class="p-2.5 text-center font-bold text-emerald-700 bg-emerald-50/50">${item["Paragraf"] ?? '-'}</td>
+          <td class="p-2.5 text-center font-bold text-teal-700 bg-teal-50/50">${item["Cerita Pendek"] ?? '-'}</td>
+          <td class="p-2.5 text-center font-bold text-blue-700 bg-blue-50/50">${item["Pertanyaan"] ?? '-'}</td>
+        `;
+        fragment.appendChild(tr);
+      });
+
+      tbody.appendChild(fragment);
+    }
+
+    function getActiveFiltersSummary() {
+      const valPeriode = document.getElementById('filterPeriode').value;
+      const valKecamatan = document.getElementById('filterKecamatan').value;
+      const valSekolah = document.getElementById('filterSekolah').value;
+      const valKelas = document.getElementById('filterKelas').value;
+      const valJK = document.getElementById('filterJK').value;
+      const valCapaian = document.getElementById('filterCapaian').value;
+
+      let parts = [];
+      if (valPeriode) parts.push(valPeriode);
+      if (valKecamatan) parts.push(`Kec. ${valKecamatan}`);
+      if (valSekolah) parts.push(valSekolah);
+      if (valKelas) parts.push(`Kelas ${valKelas.toString().replace(/^kelas\s+/i, '')}`);
+      if (valJK) parts.push(`JK: ${valJK === 'L' ? 'Laki-laki' : 'Perempuan'}`);
+      if (valCapaian) parts.push(`Level: ${valCapaian}`);
+
+      return parts.length > 0 ? parts.join(" | ") : "Semua Periode & Wilayah";
+    }
+
+    function generatePDFFileName(prefix) {
+      const valPeriode = document.getElementById('filterPeriode').value;
+      const valKecamatan = document.getElementById('filterKecamatan').value;
+      const valSekolah = document.getElementById('filterSekolah').value;
+      const valKelas = document.getElementById('filterKelas').value;
+      const valJK = document.getElementById('filterJK').value;
+      const valCapaian = document.getElementById('filterCapaian').value;
+
+      let nameParts = [prefix];
+
+      if (valPeriode) nameParts.push(valPeriode);
+      if (valSekolah) nameParts.push(valSekolah);
+      if (valKelas) nameParts.push(`Kelas_${valKelas.toString().replace(/^kelas\s+/i, '')}`);
+      if (valKecamatan) nameParts.push(`Kec_${valKecamatan}`);
+      if (valJK) nameParts.push(`JK_${valJK}`);
+      if (valCapaian) nameParts.push(`Level_${valCapaian}`);
+
+      if (nameParts.length === 1) {
+        nameParts.push("Semua_Data");
+      }
+
+      const cleanStr = nameParts.join('_').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_');
+      return `${cleanStr}.pdf`;
+    }
+
+    function loadJsPdfScripts(callback) {
+      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable) {
+        callback();
+        return;
+      }
+      
+      const script1 = document.createElement('script');
+      script1.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+      script1.onload = () => {
+        const script2 = document.createElement('script');
+        script2.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js";
+        script2.onload = callback;
+        script2.onerror = () => alert("Gagal memuat plugin AutoTable PDF.");
+        document.head.appendChild(script2);
+      };
+      script1.onerror = () => alert("Gagal memuat pustaka jsPDF.");
+      document.head.appendChild(script1);
+    }
+
+    function getHighResImageFromCanvas(canvasId, scale = 3) {
+      const originalCanvas = document.getElementById(canvasId);
+      if (!originalCanvas) return null;
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = originalCanvas.width * scale;
+      tempCanvas.height = originalCanvas.height * scale;
+      
+      const ctx = tempCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+      ctx.scale(scale, scale);
+      ctx.drawImage(originalCanvas, 0, 0);
+
+      return tempCanvas.toDataURL('image/jpeg', 1.0);
+    }
+
+    function exportChartsDirectPDF() {
+      if (filteredDataCache.length === 0) return alert("Tidak ada data grafik untuk diekspor.");
+      
+      loadJsPdfScripts(() => {
+        const btn = document.getElementById('btnExportChartsPDF');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span>⏳ Menyiapkan PDF Resolusi Tinggi ...</span>`;
+
+        requestAnimationFrame(() => {
+          setTimeout(async () => {
+            try {
+              const { jsPDF } = window.jspdf;
+              const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+              const pageWidth = doc.internal.pageSize.getWidth();
+              const pageHeight = doc.internal.pageSize.getHeight();
+
+              const valPeriode = document.getElementById('filterPeriode').value || "Semua Periode";
+              const valKecamatan = document.getElementById('filterKecamatan').value || "Semua Kecamatan";
+              const valSekolah = document.getElementById('filterSekolah').value || "Semua Sekolah";
+              const rawKelas = document.getElementById('filterKelas').value;
+              const valKelas = rawKelas ? "Kelas " + rawKelas.toString().replace(/^kelas\s+/i, '') : "Semua Kelas";
+              const filterSummaryText = getActiveFiltersSummary();
+
+              const totalSiswa = filteredDataCache.length;
+              const counts = { 'Huruf': 0, 'Suku Kata': 0, 'Kata': 0, 'Paragraf': 0, 'Cerita Pendek': 0, 'Pertanyaan': 0 };
+              filteredDataCache.forEach(item => { if (counts[item.capaianLiterasi] !== undefined) counts[item.capaianLiterasi]++; });
+
+              const calcPct = (cnt) => totalSiswa > 0 ? Math.round((cnt / totalSiswa) * 100) + '%' : '0%';
+
+              const currentDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+              const tanggalAsesmenVal = filteredDataCache[0] ? (filteredDataCache[0]["Tanggal Asesmen"] || '-') : '-';
+
+              doc.setFontSize(14);
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(15, 23, 42);
+              doc.text("LAPORAN CAPAIAN LITERASI SISWA (FRONTEND PERBAIKAN)", pageWidth / 2, 12, { align: "center" });
+
+              doc.setFontSize(9.5);
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(67, 56, 202);
+              doc.text(`Periode: ${valPeriode} | Sekolah: ${valSekolah} | ${valKelas} | Kecamatan: ${valKecamatan}`, pageWidth / 2, 17, { align: "center" });
+
+              doc.setLineWidth(0.5);
+              doc.setDrawColor(51, 65, 85);
+              doc.line(10, 20, pageWidth - 10, 20);
+
+              doc.setFontSize(8);
+              doc.setFont("helvetica", "normal");
+              doc.setTextColor(100, 116, 139);
+              doc.text(`Tanggal Unduh: ${currentDate} | Total: ${totalSiswa} Siswa`, 10, 24);
+              doc.text(`Tanggal Asesmen: ${tanggalAsesmenVal}`, pageWidth - 10, 24, { align: "right" });
+
+              const summaryHeaders = [["TOTAL", "HURUF", "SUKU KATA", "KATA", "PARAGRAF", "CERITA PENDEK", "PERTANYAAN"]];
+              const summaryData = [
+                [
+                  `${totalSiswa} Siswa`,
+                  `${counts['Huruf']} (${calcPct(counts['Huruf'])})`,
+                  `${counts['Suku Kata']} (${calcPct(counts['Suku Kata'])})`,
+                  `${counts['Kata']} (${calcPct(counts['Kata'])})`,
+                  `${counts['Paragraf']} (${calcPct(counts['Paragraf'])})`,
+                  `${counts['Cerita Pendek']} (${calcPct(counts['Cerita Pendek'])})`,
+                  `${counts['Pertanyaan']} (${calcPct(counts['Pertanyaan'])})`
+                ]
+              ];
+
+              doc.autoTable({
+                startY: 27,
+                margin: { left: 10, right: 10 },
+                head: summaryHeaders,
+                body: summaryData,
+                theme: 'grid',
+                styles: { fontSize: 8.5, fontStyle: 'bold', halign: 'center', cellPadding: 2.5 },
+                headStyles: { fillColor: [248, 250, 252], textColor: [15, 23, 42] },
+                columnStyles: {
+                  0: { textColor: [15, 23, 42] },
+                  1: { textColor: [194, 65, 12], fillColor: [255, 247, 237] },
+                  2: { textColor: [161, 98, 7], fillColor: [254, 252, 232] },
+                  3: { textColor: [180, 83, 9], fillColor: [255, 251, 235] },
+                  4: { textColor: [4, 120, 87], fillColor: [236, 253, 245] },
+                  5: { textColor: [15, 118, 110], fillColor: [240, 253, 250] },
+                  6: { textColor: [29, 78, 216], fillColor: [239, 246, 255] }
+                }
+              });
+
+              let currentY = doc.lastAutoTable.finalY + 6;
+
+              let titleBar = "Capaian Per Kecamatan";
+              if (valSekolah !== "Semua Sekolah") {
+                titleBar = `Capaian Per Kelas (${valSekolah})`;
+              } else if (valKecamatan !== "Semua Kecamatan") {
+                titleBar = `Capaian Per Sekolah (Kec. ${valKecamatan})`;
+              }
+
+              const barBase64 = getHighResImageFromCanvas('chartBarKecamatan', 3);
+              const pieBase64 = getHighResImageFromCanvas('chartProporsiMembaca', 3);
+
+              doc.setFontSize(8.5);
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(67, 56, 202);
+              doc.text(`Data: ${filterSummaryText}`, 10, currentY);
+              currentY += 5;
+
+              const leftColX = 10;
+              const rightColX = 150;
+              const colWidth = 137;
+              const chartHeight = 110;
+
+              doc.setFontSize(10);
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(15, 23, 42);
+              doc.text(titleBar, leftColX, currentY);
+
+              if (barBase64) {
+                doc.addImage(barBase64, 'JPEG', leftColX, currentY + 3, colWidth, chartHeight, undefined, 'FAST');
+              }
+
+              doc.setFontSize(10);
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(15, 23, 42);
+              doc.text("Proporsi & Detail Capaian Membaca", rightColX, currentY);
+
+              const pieSize = 72;
+              const pieX = rightColX + (colWidth - pieSize) / 2;
+
+              if (pieBase64) {
+                doc.addImage(pieBase64, 'JPEG', pieX, currentY + 3, pieSize, pieSize, undefined, 'FAST');
+              }
+
+              const donutTableHeaders = [["Level", "Jumlah", "Persentase"]];
+              const donutTableBody = Object.keys(counts).map(cat => [
+                cat,
+                `${counts[cat]} Siswa`,
+                calcPct(counts[cat])
+              ]);
+
+              doc.autoTable({
+                startY: currentY + pieSize + 5,
+                margin: { left: rightColX, right: 10 },
+                head: donutTableHeaders,
+                body: donutTableBody,
+                theme: 'striped',
+                tableWidth: colWidth,
+                styles: { fontSize: 7, cellPadding: 1.2, halign: 'center' },
+                headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: {
+                  0: { halign: 'left', fontStyle: 'bold' },
+                  1: { halign: 'center' },
+                  2: { halign: 'center', fontStyle: 'bold', textColor: [67, 56, 202] }
+                }
+              });
+
+              doc.setFontSize(7);
+              doc.setTextColor(148, 163, 184);
+              doc.text("Dashboard Capaian Literasi Siswa (Frontend Perbaikan - Periode) - Laporan Grafik Ekspor", pageWidth / 2, pageHeight - 4, { align: "center" });
+
+              const fileNameStr = generatePDFFileName("Grafik_Literasi_Perbaikan");
+              doc.save(fileNameStr);
+
+            } catch (err) {
+              console.error(err);
+              alert("Gagal mengekspor PDF Grafik: " + err.message);
+            } finally {
+              btn.disabled = false;
+              btn.innerHTML = originalText;
+            }
+          }, 150);
+        });
+      });
+    }
+
+    function exportTableDirectPDF() {
+      if (filteredDataCache.length === 0) return alert("Tidak ada data rincian siswa yang tampil untuk diekspor.");
+
+      loadJsPdfScripts(() => {
+        const btn = document.getElementById('btnExportTablePDF');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span>⏳ Menyiapkan PDF (${filteredDataCache.length} Data)...</span>`;
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            try {
+              const { jsPDF } = window.jspdf;
+              const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+              const pageWidth = doc.internal.pageSize.getWidth();
+              const pageHeight = doc.internal.pageSize.getHeight();
+
+              const valPeriode = document.getElementById('filterPeriode').value || "Semua Periode";
+              const valKecamatan = document.getElementById('filterKecamatan').value || "Semua Kecamatan";
+              const valSekolah = document.getElementById('filterSekolah').value || "Semua Sekolah";
+              const rawKelas = document.getElementById('filterKelas').value;
+              const valKelas = rawKelas ? "Kelas " + rawKelas.toString().replace(/^kelas\s+/i, '') : "Semua Kelas";
+              const currentDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+              const tanggalAsesmenVal = filteredDataCache[0] ? (filteredDataCache[0]["Tanggal Asesmen"] || '-') : '-';
+
+              doc.setFontSize(13);
+              doc.setFont("helvetica", "bold");
+              doc.text("RINCIAN HASIL ASESMEN MEMBACA SISWA (FRONTEND PERBAIKAN)", pageWidth / 2, 10, { align: "center" });
+
+              doc.setFontSize(9);
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(67, 56, 202);
+              doc.text(`Periode: ${valPeriode} | Sekolah: ${valSekolah} | ${valKelas} | Kecamatan: ${valKecamatan}`, pageWidth / 2, 15, { align: "center" });
+              
+              doc.setFontSize(7.5);
+              doc.setFont("helvetica", "normal");
+              doc.setTextColor(85, 85, 85);
+              doc.text(`Tanggal Unduh: ${currentDate} | Total: ${filteredDataCache.length} Siswa`, 10, 20);
+              doc.text(`Tanggal Asesmen: ${tanggalAsesmenVal}`, pageWidth - 10, 20, { align: "right" });
+
+              const tableHeaders = [["No", "Nama Siswa", "JK", "Periode", "Nama Guru", "Sekolah / Kelas", "Kecamatan", "Huruf", "Suku Kata", "Kata", "Paragraf", "Cerita", "Tanya"]];
+              
+              const tableBody = filteredDataCache.map((item, index) => {
+                const kStr = (item["Kelas"] || '-').toString().replace(/^kelas\s+/i, '');
+                return [
+                  index + 1,
+                  item["Nama Siswa"] || '-',
+                  item["Jenis Kelamin"] || '-',
+                  item["Periode"] || 'Periode Awal',
+                  item["Nama Guru"] || '-',
+                  `${item["Nama Sekolah"] || '-'} (Kls ${kStr})`,
+                  item["Kecamatan"] || '-',
+                  item["Huruf"] ?? '-',
+                  item["Suku Kata"] ?? '-',
+                  item["Kata"] ?? '-',
+                  item["Paragraf"] ?? '-',
+                  item["Cerita Pendek"] ?? '-',
+                  item["Pertanyaan"] ?? '-'
+                ];
+              });
+
+              doc.autoTable({
+                startY: 23,
+                margin: { left: 10, right: 10 },
+                head: tableHeaders,
+                body: tableBody,
+                theme: 'grid',
+                styles: { fontSize: 7.5, cellPadding: 2, overflow: 'linebreak' },
+                headStyles: { fillColor: [241, 245, 249], textColor: [51, 65, 85], fontStyle: 'bold', halign: 'center' },
+                columnStyles: {
+                  0: { halign: 'center', cellWidth: 9 },
+                  1: { cellWidth: 40 },
+                  2: { halign: 'center', cellWidth: 11 },
+                  3: { halign: 'center', cellWidth: 24 },
+                  4: { cellWidth: 35 },
+                  5: { cellWidth: 45 },
+                  6: { cellWidth: 28 },
+                  7: { halign: 'center', cellWidth: 13 },
+                  8: { halign: 'center', cellWidth: 14 },
+                  9: { halign: 'center', cellWidth: 13 },
+                  10: { halign: 'center', cellWidth: 13 },
+                  11: { halign: 'center', cellWidth: 13 },
+                  12: { halign: 'center', cellWidth: 14 }
+                },
+                didDrawPage: (data) => {
+                  const pageCount = doc.internal.getNumberOfPages();
+                  doc.setFontSize(7);
+                  doc.setTextColor(128, 128, 128);
+                  doc.text(
+                    `Dashboard Literasi Asesmen Siswa (Frontend Perbaikan - Periode) | Halaman ${data.pageNumber} dari ${pageCount}`,
+                    10,
+                    pageHeight - 6
+                  );
+                }
+              });
+
+              const fileNameStr = generatePDFFileName("Rincian_Asesmen_Perbaikan");
+              doc.save(fileNameStr);
+
+            } catch (err) {
+              alert("Gagal mengekspor PDF Rincian: " + err.message);
+            } finally {
+              btn.disabled = false;
+              btn.innerHTML = originalText;
+            }
+          }, 100);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
